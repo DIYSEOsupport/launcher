@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site launcher</title>
+<meta name="claude:search" content="A phone-friendly launcher page with large colored tiles that open a short list of websites. A form adds more tiles by name and web address, and a cross removes one. Similar to a bookmarks page or app launcher.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{color-scheme:light dark;--page:#fafaf9;--tx:#1f1f1d;--mut:#6b6b66;--line:#d9d9d4;--danger:#a32d2d}
+@media (prefers-color-scheme:dark){:root{--page:#191919;--tx:#efefef;--mut:#a0a09a;--line:#3a3a3a;--danger:#f09595}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--page);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;margin-inline:auto}
+h1{font-size:22px;font-weight:500;margin:8px 0 16px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.t{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:20px;min-height:110px;padding:16px;border-radius:16px;text-decoration:none;font-size:15px;font-weight:500;border:1px solid var(--bd);background:var(--bg);color:var(--tx2);word-break:break-word}
+.t:active{transform:scale(.97)}
+.t i.m{font-size:28px}
+.r{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px}
+.r i{font-size:18px;opacity:.7}
+.p{--bg:#EEEDFE;--bd:#534AB7;--tx2:#3C3489}
+.o{--bg:#FAECE7;--bd:#993C1D;--tx2:#712B13}
+.d{--bg:#FCEBEB;--bd:#A32D2D;--tx2:#791F1F}
+.k{--bg:#E1F5EE;--bd:#0F6E56;--tx2:#085041}
+.b{--bg:#E6F1FB;--bd:#185FA5;--tx2:#0C447C}
+@media (prefers-color-scheme:dark){
+.p{--bg:#3C3489;--bd:#AFA9EC;--tx2:#CECBF6}
+.o{--bg:#712B13;--bd:#F0997B;--tx2:#F5C4B3}
+.d{--bg:#791F1F;--bd:#F09595;--tx2:#F7C1C1}
+.k{--bg:#085041;--bd:#5DCAA5;--tx2:#9FE1CB}
+.b{--bg:#0C447C;--bd:#85B7EB;--tx2:#B5D4F4}
+}
+.x{position:absolute;top:2px;right:2px;border:none;background:transparent;padding:6px 8px;font-size:18px;color:var(--tx2);opacity:.7;cursor:pointer}
+form{display:flex;flex-direction:column;gap:8px;margin-top:24px}
+input,button.add{font:inherit;font-size:16px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--tx)}
+button.add{cursor:pointer;font-weight:500}
+.e{font-size:13px;color:var(--danger);margin:0;min-height:16px}
+</style>
+</head>
+<body>
+<h1>My sites</h1>
+<div class="g" id="g"></div>
+<form id="f" autocomplete="off">
+<input id="n" type="text" placeholder="Site name" aria-label="Site name">
+<input id="u" type="text" inputmode="url" placeholder="Web address" aria-label="Web address">
+<p class="e" id="e"></p>
+<button class="add" type="submit">Add site</button>
+</form>
+<script>
+var DEFAULTS=[
+{n:'Charlotte directory',u:'https://diyseosupport.github.io/charlotte-directory',c:'p',i:'map-pin'},
+{n:'Orange 7',u:'https://diyseosupport.github.io/Orange7/',c:'o',i:'flame'},
+{n:'Red 7',u:'https://diyseosupport.github.io/Red7/',c:'d',i:'bolt'},
+{n:'Intake form',u:'https://diyseosupport.github.io/intake-form/',c:'k',i:'clipboard-list'}
+];
+var KEY='site-launcher-v1';
+var sites;
+try{sites=JSON.parse(localStorage.getItem(KEY))}catch(x){}
+if(!Array.isArray(sites))sites=DEFAULTS.slice();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(sites))}catch(x){}}
+function render(){
+var g=document.getElementById('g');g.innerHTML='';
+sites.forEach(function(s,i){
+var a=document.createElement('a');a.className='t '+s.c;a.href=s.u;a.target='_blank';a.rel='noopener';
+var m=document.createElement('i');m.className='ti ti-'+s.i+' m';
+var r=document.createElement('span');r.className='r';
+var l=document.createElement('span');l.textContent=s.n;
+var ar=document.createElement('i');ar.className='ti ti-arrow-up-right';
+r.appendChild(l);r.appendChild(ar);a.appendChild(m);a.appendChild(r);
+var b=document.createElement('button');b.className='x';b.setAttribute('aria-label','Remove '+s.n);b.textContent='\u00d7';
+b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();sites.splice(i,1);save();render();};
+a.appendChild(b);g.appendChild(a);
+});
+}
+var e=document.getElementById('e');
+document.getElementById('f').onsubmit=function(ev){
+ev.preventDefault();
+var n=document.getElementById('n').value.trim();
+var u=document.getElementById('u').value.trim();
+if(!n||!u){e.textContent='Enter a name and a web address.';return;}
+if(!/^https?:\/\//i.test(u))u='https://'+u;
+try{new URL(u)}catch(x){e.textContent='That address looks off.';return;}
+e.textContent='';
+sites.push({n:n,u:u,c:'b',i:'world'});
+save();
+document.getElementById('n').value='';document.getElementById('u').value='';
+render();
+};
+document.getElementById('f').oninput=function(){e.textContent=''};
+render();
+</script>
+</body>
+</html>
