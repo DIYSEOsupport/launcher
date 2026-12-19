@@ -51,14 +51,27 @@ var DEFAULTS=[
 {n:'Charlotte directory',u:'https://diyseosupport.github.io/charlotte-directory',c:'p',i:'map-pin'},
 {n:'Orange 7',u:'https://diyseosupport.github.io/Orange7/',c:'o',i:'flame'},
 {n:'Red 7',u:'https://diyseosupport.github.io/Red7/',c:'d',i:'bolt'},
-{n:'Intake form',u:'https://diyseosupport.github.io/intake-form/',c:'k',i:'clipboard-list'}
+{n:'Intake form',u:'https://diyseosupport.github.io/intake-form/',c:'k',i:'clipboard-list'},
+{n:'Main site',u:'https://diyseosupport.github.io/',c:'b',i:'home'},
+{n:'Site',u:'https://diyseosupport.github.io/site/',c:'p',i:'world'},
+{n:'Maps guide landing',u:'https://diyseosupport.github.io/maps-guide-landing/',c:'o',i:'map'},
+{n:'Guide',u:'https://diyseosupport.github.io/guide/',c:'d',i:'book'},
+{n:'Small biz directory',u:'https://diyseosupport.github.io/Small-Biz-Directory/',c:'k',i:'building-store'},
+{n:'DIR',u:'https://diyseosupport.github.io/DIR/',c:'b',i:'list-details'},
+{n:'ND',u:'https://diyseosupport.github.io/ND/',c:'p',i:'folder'},
+{n:'Local SEO strategy',u:'https://diyseosupport.github.io/local-seo-strategy/',c:'o',i:'search'},
+{n:'Trade planner',u:'https://diyseosupport.github.io/trade-planner/',c:'d',i:'chart-line'},
+{n:'Gumroad QR',u:'https://diyseosupport.github.io/Gumroad-QR/',c:'k',i:'qrcode'},
+{n:'Kalshi bot',u:'https://diyseosupport.github.io/kalshi-bot/',c:'b',i:'robot'}
 ];
-var KEY='site-launcher-v1';
-var sites;
-try{sites=JSON.parse(localStorage.getItem(KEY))}catch(x){}
-if(!Array.isArray(sites))sites=DEFAULTS.slice();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(sites))}catch(x){}}
+var KEY='site-launcher-v2';
+var st={added:[],hidden:[]};
+try{var s0=JSON.parse(localStorage.getItem(KEY));if(s0&&Array.isArray(s0.added)&&Array.isArray(s0.hidden))st=s0}catch(x){}
+var sites=[];
+function build(){sites=DEFAULTS.filter(function(d){return st.hidden.indexOf(d.u)<0}).concat(st.added)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(x){}}
 function render(){
+build();
 var g=document.getElementById('g');g.innerHTML='';
 sites.forEach(function(s,i){
 var a=document.createElement('a');a.className='t '+s.c;a.href=s.u;a.target='_blank';a.rel='noopener';
@@ -68,7 +81,7 @@ var l=document.createElement('span');l.textContent=s.n;
 var ar=document.createElement('i');ar.className='ti ti-arrow-up-right';
 r.appendChild(l);r.appendChild(ar);a.appendChild(m);a.appendChild(r);
 var b=document.createElement('button');b.className='x';b.setAttribute('aria-label','Remove '+s.n);b.textContent='\u00d7';
-b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();sites.splice(i,1);save();render();};
+b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();var j=st.added.indexOf(s);if(j>=0)st.added.splice(j,1);else st.hidden.push(s.u);save();render();};
 a.appendChild(b);g.appendChild(a);
 });
 }
@@ -81,7 +94,7 @@ if(!n||!u){e.textContent='Enter a name and a web address.';return;}
 if(!/^https?:\/\//i.test(u))u='https://'+u;
 try{new URL(u)}catch(x){e.textContent='That address looks off.';return;}
 e.textContent='';
-sites.push({n:n,u:u,c:'b',i:'world'});
+st.added.push({n:n,u:u,c:'b',i:'world'});
 save();
 document.getElementById('n').value='';document.getElementById('u').value='';
 render();
